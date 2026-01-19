@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Saylo",
+    "slug": "saylo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.saylo.app",
+      "infoPlist": {
+        "NSUserTrackingUsageDescription": "This allows us to provide personalized experiences and improve the app."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.saylo.app"
+    },
+    "web": {
+      "favicon": ""
+    },
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "scheme": "saylo",
+    "extra": {
+      "apiUrl": "http://localhost:3000/api/v1"
+    }
+  }
+}

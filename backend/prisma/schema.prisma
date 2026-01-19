@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id          String   @id @default(uuid())
+  deviceId    String   @unique
+  platform    String
+  userId      String?  @unique
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  lastSeenAt  DateTime @updatedAt
+  
+  conversations Conversation[]
+  usage         Usage[]
+}
+
+model User {
+  id              String   @id @default(uuid())
+  email           String?  @unique
+  passwordHash    String?
+  provider        String?
+  providerId      String?
+  createdAt       DateTime @default(now())
+  
+  device          Device?
+  subscription    Subscription?
+  conversations   Conversation[]
+}
+
+model Subscription {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  
+  tier            String
+  status          String
+  provider        String
+  externalId      String   @unique
+  
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean @default(false)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Usage {
+  id              String   @id @default(uuid())
+  deviceId        String
+  device          Device   @relation(fields: [deviceId], references: [id])
+  
+  tier            String
+  generationsUsed Int      @default(0)
+  generationsLimit Int
+  
+  periodStart     DateTime
+  periodEnd       DateTime
+  
+  @@index([deviceId, periodStart])
+}
+
+model Conversation {
+  id          String   @id @default(uuid())
+  deviceId    String
+  device      Device   @relation(fields: [deviceId], references: [id])
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  inputMessage  String
+  context       String
+  intent        String
+  
+  replies       Json
+  selectedReply String?
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([deviceId, createdAt])
+  @@index([userId, createdAt])
+}
